@@ -15,7 +15,10 @@ fitness progress.
 - Python 3.14
 - FastAPI
 - Uvicorn
-- PostgreSQL (planned)
+- PostgreSQL 18
+- SQLAlchemy
+- Psycopg
+- Alembic
 - SwiftUI (planned)
 
 ## Current Features
@@ -39,7 +42,7 @@ fitness progress.
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Slavov23/FitAI.git
 ```
 
 Install dependencies:
