@@ -1,0 +1,72 @@
+
+# FitAi
+
+Personal Fitness & Nutrition Assistant.
+
+## About
+
+FitAi is a fitness and nutrition tracking
+application designed to help users manage
+their workouts, nutrition, hydration and
+fitness progress.
+
+## Technologies
+
+- Python 3.14
+- FastAPI
+- Uvicorn
+- PostgreSQL (planned)
+- SwiftUI (planned)
+
+## Current Features
+
+- FastAPI backend
+- Health check endpoint
+- Interactive API documentation
+
+## Planned Features
+
+- User authentication
+- Personal fitness profiles
+- Workout tracking
+- Nutrition tracking
+- Water intake tracking
+- Weight and progress tracking
+- AI-powered food recognition
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+Install dependencies:
+
+```bash
+cd FitAi/backend
+python -m venv venv
+```
+
+Activate virtual environment on Windows:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install packages:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the backend:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+## Status
+
+Currently under development.
