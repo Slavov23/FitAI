@@ -1,88 +1,191 @@
+# FitAI – Personal Fitness & Nutrition Assistant
 
-# FitAi
+FitAI is a personal fitness and nutrition application designed to help users manage their workouts, explore exercises, track nutrition, and monitor their fitness progress.
 
-Personal Fitness & Nutrition Assistant.
+The project consists of a **FastAPI backend** and an **Expo / React Native mobile application**.
 
-## About
+> **Project status:** Actively under development.
 
-FitAi is a fitness and nutrition tracking
-application designed to help users manage
-their workouts, nutrition, hydration and
-fitness progress.
+## Features
 
-## Technologies
-
-- Python 3.14
-- FastAPI
-- Uvicorn
-- PostgreSQL 18
-- SQLAlchemy
-- Psycopg
-- Alembic
-- SwiftUI (planned)
-
-## Current Features
-
-- FastAPI backend
-- Health check endpoint
+### Backend
+- User registration and authentication
+- Secure password hashing using Argon2id
+- JWT-based authentication
+- User profile management
+- REST API built with FastAPI
+- PostgreSQL database integration
+- Database migrations using Alembic
+- Exercise catalog with detailed information
+- Exercise search and filtering
+- Nutrition entries API
+- Static exercise image serving
 - Interactive API documentation
 
-## Planned Features
+### Mobile Application
+- Built with Expo and React Native
+- TypeScript
+- Exercise catalog
+- Exercise search
+- Filters for muscle groups, difficulty and equipment
+- Exercise images and detailed exercise information
+- Exercise instructions and tips
+- Navigation between exercise list and detail screens
 
-- User authentication
-- Personal fitness profiles
-- Workout tracking
-- Nutrition tracking
-- Water intake tracking
-- Weight and progress tracking
-- AI-powered food recognition
+## Technology Stack
 
-## Installation
+| Component | Technologies |
+|---|---|
+| Backend | Python, FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Authentication | JWT, Argon2id |
+| Mobile | React Native, Expo |
+| Language | TypeScript |
+| API Communication | REST |
 
-Clone the repository:
+## Project Structure
+
+```text
+FitAI/
+│
+├── backend/
+│   ├── app/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── profiles/
+│   │   ├── workouts/
+│   │   ├── nutrition/
+│   │   └── main.py
+│   │
+│   ├── images/
+│   ├── migrations/
+│   ├── scripts/
+│   └── requirements.txt
+│
+├── FitAIMobile/
+│   ├── assets/
+│   ├── src/
+│   │   ├── app/
+│   │   └── services/
+│   ├── package.json
+│   └── app.json
+│
+├── README.md
+└── requirements.txt
+```
+
+## Getting Started
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Slavov23/FitAI.git
+cd FitAI
 ```
 
-Install dependencies:
+### 2. Backend Setup
+
+Navigate to the backend directory:
 
 ```bash
-cd FitAi/backend
+cd backend
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv venv
 ```
 
-Activate virtual environment on Windows:
+Activate it on Windows:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-Install packages:
+Install dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-Run the backend:
+Configure your local environment variables and PostgreSQL database before starting the backend.
+
+Start the development server:
 
 ```bash
-python -m uvicorn app.main:app --reload
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Status
+### 3. API Documentation
 
-Currently under development.
+Once the backend is running, access:
 
+- API Documentation: `http://localhost:8000/docs`
+- Health Check: `http://localhost:8000/health`
 
-## Exercise Data Attribution
+### 4. Mobile Application Setup
 
-Exercise data by [RepDB](https://repdb.co).
+Open a new terminal from the project root:
 
-The FitAI exercise catalog uses the RepDB
-Free Exercise Dataset under the RepDB Free Tier
-License v1.0.
+```bash
+cd FitAIMobile
+```
 
-Dataset source:
-https://github.com/RepDB/exercise-dataset
+Install dependencies:
 
+```bash
+npm install
+```
+
+Start Expo:
+
+```bash
+npx expo start -c
+```
+
+Make sure the mobile application API configuration points to the correct backend address. For a physical device, use your computer's local network IP address instead of `localhost`.
+
+## Security
+
+Security is an important part of FitAI's development.
+
+Current backend security features include:
+
+- Argon2id password hashing
+- JWT-based authentication
+- Protected user endpoints
+- Environment-based configuration for sensitive settings
+
+Secrets and credentials should never be committed to the repository.
+
+## Roadmap
+
+Planned improvements include:
+
+- Personalized workout plans
+- Workout history and progress tracking
+- Nutrition and calorie tracking in the mobile application
+- Water intake tracking
+- Weight and body progress monitoring
+- AI-powered food recognition
+- Improved user experience and mobile interface
+- Additional security improvements and testing
+
+## Development Status
+
+FitAI is an ongoing learning and development project focused on combining mobile development, backend engineering, database management, and application security.
+
+The goal is to build a functional fitness application while applying practical software engineering and cybersecurity principles.
+
+## Author
+
+**Slavov23**
+
+GitHub: [github.com/Slavov23](https://github.com/Slavov23)
+
+---
+
+*Exercise dataset and media attribution: RepDB. Refer to the original dataset license for applicable usage terms.*
