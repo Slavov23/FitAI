@@ -73,3 +73,16 @@ python -m uvicorn app.main:app --reload
 ## Status
 
 Currently under development.
+
+
+## Exercise Data Attribution
+
+Exercise data by [RepDB](https://repdb.co).
+
+The FitAI exercise catalog uses the RepDB
+Free Exercise Dataset under the RepDB Free Tier
+License v1.0.
+
+Dataset source:
+https://github.com/RepDB/exercise-dataset
+

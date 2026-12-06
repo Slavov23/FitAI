@@ -8,6 +8,8 @@ from app.users.models import User
 from app.auth.schemas import UserRegister, UserResponse
 from app.auth.security import hash_password
 
+from app.auth.schemas import UserLogin, TokenResponse
+from app.auth.security import verify_password, create_access_token
 
 router = APIRouter(
     prefix="/auth",
@@ -64,3 +66,48 @@ def register_user(
         )
 
     return new_user
+
+
+@router.post(
+    "/login",
+    response_model=TokenResponse
+)
+def login_user(
+    user_data: UserLogin,
+    db: Session = Depends(get_db)
+):
+
+    email = str(user_data.email).lower()
+
+    # Find user
+    user = db.query(User).filter(
+        User.email == email
+    ).first()
+
+    # Check credentials
+    if not user or not verify_password(
+        user_data.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect email or password"
+        )
+
+    # Check account status
+    if not user.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="Account is inactive"
+        )
+
+    # Generate JWT
+    access_token = create_access_token(
+        str(user.id)
+    )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer"
+    }
+
