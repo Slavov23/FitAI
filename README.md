@@ -1,40 +1,63 @@
 # FitAI – Personal Fitness & Nutrition Assistant
 
-FitAI is a personal fitness and nutrition application designed to help users manage their workouts, explore exercises, track nutrition, and monitor their fitness progress.
+<p align="center">
+  A fitness and nutrition application designed to help users manage workouts, explore exercises, and track their fitness journey.
+</p>
 
-The project consists of a **FastAPI backend** and an **Expo / React Native mobile application**.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-Backend-blue?logo=python" />
+  <img src="https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql" />
+  <img src="https://img.shields.io/badge/React%20Native-Mobile-61DAFB?logo=react" />
+  <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript" />
+</p>
 
-> **Project status:** Actively under development.
+**Project Status:** Active Development
+
+---
+
+## About the Project
+
+FitAI is a personal fitness and nutrition application built with the goal of combining workout management, exercise discovery, nutrition tracking, and fitness progress monitoring in one platform.
+
+The project follows a client-server architecture consisting of a Python-based backend and a React Native mobile application.
+
+The main focus is to develop a functional application while applying practical software engineering, database management, API development, and cybersecurity principles.
 
 ## Features
 
 ### Backend
+
 - User registration and authentication
 - Secure password hashing using Argon2id
 - JWT-based authentication
+- Protected user endpoints
 - User profile management
-- REST API built with FastAPI
+- RESTful API built with FastAPI
 - PostgreSQL database integration
+- SQLAlchemy ORM
 - Database migrations using Alembic
 - Exercise catalog with detailed information
 - Exercise search and filtering
+- Exercise image serving
 - Nutrition entries API
-- Static exercise image serving
 - Interactive API documentation
 
 ### Mobile Application
+
 - Built with Expo and React Native
 - TypeScript
 - Exercise catalog
 - Exercise search
-- Filters for muscle groups, difficulty and equipment
-- Exercise images and detailed exercise information
+- Filtering by muscle group, difficulty, and equipment
+- Exercise images
+- Detailed exercise information
 - Exercise instructions and tips
 - Navigation between exercise list and detail screens
 
 ## Technology Stack
 
-| Component | Technologies |
+| Area | Technologies |
 |---|---|
 | Backend | Python, FastAPI |
 | Database | PostgreSQL |
@@ -42,8 +65,32 @@ The project consists of a **FastAPI backend** and an **Expo / React Native mobil
 | Migrations | Alembic |
 | Authentication | JWT, Argon2id |
 | Mobile | React Native, Expo |
-| Language | TypeScript |
-| API Communication | REST |
+| Programming Language | TypeScript |
+| API Architecture | REST |
+| Version Control | Git, GitHub |
+
+## Architecture
+
+FitAI uses a client-server architecture.
+
+```text
+             FitAI Mobile Application
+                  React Native
+                      |
+                      | REST API
+                      |
+                 FastAPI Backend
+                      |
+          +-----------+-----------+
+          |           |           |
+        Auth        Profiles    Workouts
+          |           |           |
+          +-----------+-----------+
+                      |
+                  PostgreSQL
+                      |
+                   Nutrition
+```
 
 ## Project Structure
 
@@ -78,7 +125,17 @@ FitAI/
 
 ## Getting Started
 
-### 1. Clone the repository
+### Prerequisites
+
+Make sure you have installed:
+
+- Python 3.11 or newer
+- PostgreSQL
+- Node.js and npm
+- Expo Go or an Android/iOS development environment
+- Git
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Slavov23/FitAI.git
@@ -111,9 +168,11 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Configure your local environment variables and PostgreSQL database before starting the backend.
+Configure your PostgreSQL database and local environment variables in a `.env` file.
 
-Start the development server:
+Do not upload your `.env` file to GitHub.
+
+Start the backend:
 
 ```bash
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -123,69 +182,10 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 Once the backend is running, access:
 
-- API Documentation: `http://localhost:8000/docs`
-- Health Check: `http://localhost:8000/health`
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Health Check:** http://localhost:8000/health
 
 ### 4. Mobile Application Setup
 
-Open a new terminal from the project root:
-
-```bash
-cd FitAIMobile
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start Expo:
-
-```bash
-npx expo start -c
-```
-
-Make sure the mobile application API configuration points to the correct backend address. For a physical device, use your computer's local network IP address instead of `localhost`.
-
-## Security
-
-Security is an important part of FitAI's development.
-
-Current backend security features include:
-
-- Argon2id password hashing
-- JWT-based authentication
-- Protected user endpoints
-- Environment-based configuration for sensitive settings
-
-Secrets and credentials should never be committed to the repository.
-
-## Roadmap
-
-Planned improvements include:
-
-- Personalized workout plans
-- Workout history and progress tracking
-- Nutrition and calorie tracking in the mobile application
-- Water intake tracking
-- Weight and body progress monitoring
-- AI-powered food recognition
-- Improved user experience and mobile interface
-- Additional security improvements and testing
-
-## Development Status
-
-FitAI is an ongoing learning and development project focused on combining mobile development, backend engineering, database management, and application security.
-
-The goal is to build a functional fitness application while applying practical software engineering and cybersecurity principles.
-
-## Author
-
-**Slavov23**
-
-GitHub: [github.com/Slavov23](https://github.com/Slavov23)
-
----
-
-*Exercise dataset and media attribution: RepDB. Refer to the original dataset license for applicable usage terms.*
+Open a new terminal from
