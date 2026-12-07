@@ -14,8 +14,10 @@ import {
 } from "react-native";
 
 import { getExercises, Exercise } from "../../services/api";
+import { Colors } from "@/constants/theme";
 
 const PAGE_SIZE = 100;
+const colors = Colors.dark;
 
 export default function ExploreScreen() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -26,15 +28,24 @@ export default function ExploreScreen() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("");
   const [selectedEquipment, setSelectedEquipment] = useState("");
 
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   const loadingMoreRef = useRef(false);
   const requestId = useRef(0);
 
   const router = useRouter();
+
+  const activeFilterCount = [
+    selectedBodyPart,
+    selectedDifficulty,
+    selectedEquipment,
+  ].filter(Boolean).length;
 
   // Delay search requests while the user is typing
   useEffect(() => {
@@ -85,6 +96,7 @@ export default function ExploreScreen() {
     selectedBodyPart,
     selectedDifficulty,
     selectedEquipment,
+    retryCount,
   ]);
 
   async function loadMoreExercises() {
@@ -128,6 +140,7 @@ export default function ExploreScreen() {
       if (currentRequest === requestId.current) {
         setLoadingMore(false);
       }
+
       loadingMoreRef.current = false;
     }
   }
@@ -277,38 +290,66 @@ export default function ExploreScreen() {
       <TextInput
         style={styles.search}
         placeholder="Search all exercises..."
-        placeholderTextColor="#777F78"
+        placeholderTextColor={colors.textSecondary}
         value={search}
         onChangeText={setSearch}
       />
 
-      {renderFilter(
-        "MUSCLE GROUP",
-        bodyParts,
-        selectedBodyPart,
-        setSelectedBodyPart,
-        (value) => value.replaceAll("_", " ")
-      )}
+      {/* Collapsible filters */}
+      <Pressable
+        style={styles.filterToggle}
+        onPress={() => setFiltersExpanded((previous) => !previous)}
+      >
+        <View style={styles.filterToggleLeft}>
+          <Text style={styles.filterToggleText}>
+            Filters
+          </Text>
 
-      {renderFilter(
-        "DIFFICULTY",
-        difficulties,
-        selectedDifficulty,
-        setSelectedDifficulty
-      )}
+          {activeFilterCount > 0 && (
+            <View style={styles.filterCountBadge}>
+              <Text style={styles.filterCountText}>
+                {activeFilterCount}
+              </Text>
+            </View>
+          )}
+        </View>
 
-      {renderFilter(
-        "EQUIPMENT",
-        equipmentTypes,
-        selectedEquipment,
-        setSelectedEquipment,
-        (value) => value.replaceAll("_", " ")
+        <Text style={styles.filterToggleArrow}>
+          {filtersExpanded ? "▲" : "▼"}
+        </Text>
+      </Pressable>
+
+      {filtersExpanded && (
+        <View style={styles.filtersContainer}>
+          {renderFilter(
+            "MUSCLE GROUP",
+            bodyParts,
+            selectedBodyPart,
+            setSelectedBodyPart,
+            (value) => value.replaceAll("_", " ")
+          )}
+
+          {renderFilter(
+            "DIFFICULTY",
+            difficulties,
+            selectedDifficulty,
+            setSelectedDifficulty
+          )}
+
+          {renderFilter(
+            "EQUIPMENT",
+            equipmentTypes,
+            selectedEquipment,
+            setSelectedEquipment,
+            (value) => value.replaceAll("_", " ")
+          )}
+        </View>
       )}
 
       {loading ? (
         <ActivityIndicator
           size="large"
-          color="#A3E635"
+          color={colors.primary}
           style={styles.loader}
         />
       ) : error ? (
@@ -317,7 +358,7 @@ export default function ExploreScreen() {
 
           <Pressable
             style={styles.retryButton}
-            onPress={() => setSearch((value) => value + " ")}
+            onPress={() => setRetryCount((value) => value + 1)}
           >
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
@@ -353,7 +394,7 @@ export default function ExploreScreen() {
               loadingMore ? (
                 <ActivityIndicator
                   size="large"
-                  color="#A3E635"
+                  color={colors.primary}
                   style={{ marginVertical: 20 }}
                 />
               ) : !hasMore && exercises.length > 0 ? (
@@ -377,40 +418,91 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#101411",
+    backgroundColor: colors.background,
     paddingTop: 65,
     paddingHorizontal: 22,
   },
   logo: {
-    color: "#A3E635",
+    color: colors.primary,
     fontSize: 25,
     fontWeight: "900",
   },
   title: {
-    color: "#FFFFFF",
+    color: colors.text,
     fontSize: 28,
     fontWeight: "800",
     marginTop: 25,
   },
   subtitle: {
-    color: "#929A93",
+    color: colors.textSecondary,
     fontSize: 14,
     marginTop: 7,
     marginBottom: 22,
   },
   search: {
-    backgroundColor: "#202820",
-    color: "#FFFFFF",
+    backgroundColor: colors.backgroundElement,
+    color: colors.text,
     padding: 16,
     borderRadius: 14,
     fontSize: 15,
     marginBottom: 15,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  filterToggle: {
+    backgroundColor: colors.backgroundElement,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginBottom: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  filterToggleLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  filterToggleText: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  filterCountBadge: {
+    backgroundColor: colors.primary,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 6,
+  },
+  filterCountText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  filterToggleArrow: {
+    color: colors.secondary,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  filtersContainer: {
+    backgroundColor: colors.backgroundElement,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   filterSection: {
     marginBottom: 13,
   },
   filterTitle: {
-    color: "#929A93",
+    color: colors.textSecondary,
     fontSize: 11,
     fontWeight: "800",
     marginBottom: 9,
@@ -421,25 +513,25 @@ const styles = StyleSheet.create({
     paddingRight: 10,
   },
   filterButton: {
-    backgroundColor: "#202820",
+    backgroundColor: colors.background,
     paddingVertical: 9,
     paddingHorizontal: 14,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#354035",
+    borderColor: colors.border,
   },
   filterButtonActive: {
-    backgroundColor: "#A3E635",
-    borderColor: "#A3E635",
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   filterButtonText: {
-    color: "#C5CCC5",
+    color: colors.textSecondary,
     fontSize: 12,
     fontWeight: "600",
     textTransform: "capitalize",
   },
   filterButtonTextActive: {
-    color: "#101411",
+    color: "#FFFFFF",
     fontWeight: "800",
   },
   resultsHeader: {
@@ -450,12 +542,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   count: {
-    color: "#A3E635",
+    color: colors.secondary,
     fontSize: 13,
     fontWeight: "700",
   },
   clearFilters: {
-    color: "#929A93",
+    color: colors.textSecondary,
     fontSize: 12,
     fontWeight: "600",
   },
@@ -463,29 +555,31 @@ const styles = StyleSheet.create({
     paddingBottom: 35,
   },
   exerciseCard: {
-    backgroundColor: "#202820",
+    backgroundColor: colors.backgroundElement,
     padding: 18,
     borderRadius: 17,
     marginBottom: 13,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   exerciseImage: {
     width: "100%",
     height: 190,
-    backgroundColor: "#182018",
+    backgroundColor: colors.background,
     borderRadius: 12,
     marginBottom: 15,
   },
   imagePlaceholder: {
     width: "100%",
     height: 190,
-    backgroundColor: "#182018",
+    backgroundColor: colors.background,
     borderRadius: 12,
     marginBottom: 15,
     justifyContent: "center",
     alignItems: "center",
   },
   placeholderText: {
-    color: "#929A93",
+    color: colors.textSecondary,
     fontSize: 13,
   },
   cardTop: {
@@ -495,37 +589,37 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   exerciseName: {
-    color: "#FFFFFF",
+    color: colors.text,
     fontSize: 17,
     fontWeight: "700",
     flex: 1,
   },
   difficulty: {
-    color: "#A3E635",
+    color: colors.primary,
     fontSize: 11,
     fontWeight: "700",
     textTransform: "capitalize",
   },
   bodyPart: {
-    color: "#A3E635",
+    color: colors.secondary,
     fontSize: 12,
     marginTop: 9,
     textTransform: "capitalize",
   },
   description: {
-    color: "#A1A1AA",
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 10,
   },
   cardBottom: {
     borderTopWidth: 1,
-    borderTopColor: "#354035",
+    borderTopColor: colors.border,
     marginTop: 13,
     paddingTop: 11,
   },
   equipment: {
-    color: "#929A93",
+    color: colors.textSecondary,
     fontSize: 11,
   },
   loader: {
@@ -540,22 +634,22 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   retryButton: {
-    backgroundColor: "#A3E635",
+    backgroundColor: colors.primary,
     padding: 12,
     borderRadius: 10,
     marginTop: 15,
   },
   retryText: {
-    color: "#101411",
+    color: "#FFFFFF",
     fontWeight: "700",
   },
   empty: {
-    color: "#929A93",
+    color: colors.textSecondary,
     textAlign: "center",
     marginTop: 40,
   },
   endText: {
-    color: "#929A93",
+    color: colors.textSecondary,
     textAlign: "center",
     fontSize: 12,
     marginVertical: 20,

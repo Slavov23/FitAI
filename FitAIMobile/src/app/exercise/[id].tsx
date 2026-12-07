@@ -8,9 +8,21 @@ import {
   ActivityIndicator,
   Pressable,
   Image,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { getExerciseById, Exercise } from "../../services/api";
+
+import {
+  getExerciseById,
+  getActiveWorkout,
+  startWorkout,
+  addExerciseToWorkout,
+  Exercise,
+} from "../../services/api";
+
+import { Colors } from "@/constants/theme";
+
+const colors = Colors.dark;
 
 export default function ExerciseDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,7 +30,10 @@ export default function ExerciseDetailsScreen() {
 
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+
   const [error, setError] = useState("");
+  const [isAdded, setIsAdded] = useState(false);
 
   useEffect(() => {
     async function loadExercise() {
@@ -37,10 +52,48 @@ export default function ExerciseDetailsScreen() {
     }
   }, [id]);
 
+  const handleAddToWorkout = async () => {
+    if (!exercise || adding || isAdded) return;
+
+    try {
+      setAdding(true);
+
+      let workout;
+
+      try {
+        workout = await getActiveWorkout();
+      } catch {
+        workout = await startWorkout("My Workout");
+      }
+
+      await addExerciseToWorkout(
+        workout.id,
+        exercise.id,
+        workout.exercises.length
+      );
+
+      setIsAdded(true);
+
+      Alert.alert(
+        "Added!",
+        `${exercise.name} was added to your workout.`
+      );
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        error instanceof Error
+          ? error.message
+          : "Could not add exercise."
+      );
+    } finally {
+      setAdding(false);
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#A3E635" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -51,6 +104,7 @@ export default function ExerciseDetailsScreen() {
         <Text style={styles.error}>
           {error || "Exercise not found."}
         </Text>
+
         <Pressable onPress={() => router.back()}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
@@ -65,7 +119,10 @@ export default function ExerciseDetailsScreen() {
   )?.flat?.main;
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+    >
       <Pressable onPress={() => router.back()}>
         <Text style={styles.backText}>← Back</Text>
       </Pressable>
@@ -85,6 +142,24 @@ export default function ExerciseDetailsScreen() {
           resizeMode="contain"
         />
       )}
+
+      <Pressable
+        style={[
+          styles.addButton,
+          isAdded && styles.addedButton,
+          adding && styles.disabledButton,
+        ]}
+        onPress={handleAddToWorkout}
+        disabled={adding || isAdded}
+      >
+        {adding ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.addButtonText}>
+            {isAdded ? "✓ Added to Workout" : "+ Add to Workout"}
+          </Text>
+        )}
+      </Pressable>
 
       <View style={styles.card}>
         <Text style={styles.heading}>Description</Text>
@@ -109,6 +184,7 @@ export default function ExerciseDetailsScreen() {
 
       <View style={styles.card}>
         <Text style={styles.heading}>Instructions</Text>
+
         {exercise.instructions?.map((step, index) => (
           <Text key={index} style={styles.text}>
             {index + 1}. {step}
@@ -119,6 +195,7 @@ export default function ExerciseDetailsScreen() {
       {exercise.tips?.length > 0 && (
         <View style={styles.card}>
           <Text style={styles.heading}>Tips</Text>
+
           {exercise.tips.map((tip, index) => (
             <Text key={index} style={styles.text}>
               • {tip}
@@ -133,23 +210,27 @@ export default function ExerciseDetailsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#101411",
+    backgroundColor: colors.background,
+  },
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
   center: {
     flex: 1,
-    backgroundColor: "#101411",
+    backgroundColor: colors.background,
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
   },
   title: {
-    color: "#FFFFFF",
+    color: colors.text,
     fontSize: 28,
     fontWeight: "bold",
     marginTop: 25,
   },
   category: {
-    color: "#A3E635",
+    color: colors.secondary,
     fontSize: 14,
     marginTop: 8,
     marginBottom: 20,
@@ -158,35 +239,57 @@ const styles = StyleSheet.create({
   exerciseImage: {
     width: "100%",
     height: 260,
-    backgroundColor: "#202820",
+    backgroundColor: colors.backgroundElement,
     borderRadius: 14,
     marginBottom: 20,
   },
+  addButton: {
+    backgroundColor: colors.primary,
+    padding: 17,
+    borderRadius: 14,
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  addedButton: {
+    backgroundColor: "#167A60",
+  },
+  disabledButton: {
+    opacity: 0.7,
+  },
+  addButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
   card: {
-    backgroundColor: "#202820",
+    backgroundColor: colors.backgroundElement,
     padding: 18,
     borderRadius: 14,
     marginBottom: 15,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   heading: {
-    color: "#A3E635",
+    color: colors.primary,
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 10,
   },
   text: {
-    color: "#E5E7EB",
+    color: colors.text,
     fontSize: 15,
     lineHeight: 24,
     marginBottom: 6,
   },
   backText: {
-    color: "#A3E635",
+    color: colors.secondary,
     fontSize: 16,
     marginTop: 15,
+    fontWeight: "600",
   },
   error: {
-    color: "#FFFFFF",
+    color: colors.text,
     fontSize: 16,
+    textAlign: "center",
   },
 });

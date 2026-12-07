@@ -6,11 +6,38 @@ import {
   ScrollView,
   Pressable,
   StatusBar,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { deleteToken } from "../../services/auth";
 
 export default function HomeScreen() {
   const router = useRouter();
+
+  async function handleLogout() {
+    Alert.alert(
+      "Log out",
+      "Are you sure you want to log out?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Log out",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteToken();
+              router.replace("/login");
+            } catch {
+              Alert.alert("Error", "Could not log out.");
+            }
+          },
+        },
+      ]
+    );
+  }
 
   return (
     <View style={styles.screen}>
@@ -24,12 +51,14 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.logo}>FitAI</Text>
-            <Text style={styles.tagline}>YOUR FITNESS COMPANION</Text>
+            <Text style={styles.tagline}>
+              YOUR FITNESS COMPANION
+            </Text>
           </View>
 
           <Pressable
             style={styles.profileButton}
-            onPress={() => router.push("/explore")}
+            onPress={handleLogout}
           >
             <Text style={styles.profileIcon}>👤</Text>
           </Pressable>
@@ -37,7 +66,9 @@ export default function HomeScreen() {
 
         {/* Welcome */}
         <View style={styles.welcome}>
-          <Text style={styles.greeting}>Let's get stronger.</Text>
+          <Text style={styles.greeting}>
+            Let's get stronger.
+          </Text>
           <Text style={styles.subtitle}>
             Ready for your next workout?
           </Text>
@@ -45,7 +76,9 @@ export default function HomeScreen() {
 
         {/* Activity */}
         <View style={styles.activityCard}>
-          <Text style={styles.cardLabel}>TODAY'S ACTIVITY</Text>
+          <Text style={styles.cardLabel}>
+            TODAY'S ACTIVITY
+          </Text>
 
           <View style={styles.activityRow}>
             <Text style={styles.activityNumber}>0</Text>
@@ -63,7 +96,10 @@ export default function HomeScreen() {
 
         {/* Training */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Your Training</Text>
+          <Text style={styles.sectionTitle}>
+            Your Training
+          </Text>
+
           <Pressable onPress={() => router.push("/explore")}>
             <Text style={styles.seeAll}>View all →</Text>
           </Pressable>
@@ -78,7 +114,9 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.featureInfo}>
-            <Text style={styles.featureTitle}>Exercise Library</Text>
+            <Text style={styles.featureTitle}>
+              Exercise Library
+            </Text>
             <Text style={styles.featureDescription}>
               Explore exercises and muscle groups
             </Text>
@@ -89,14 +127,16 @@ export default function HomeScreen() {
 
         <Pressable
           style={styles.featureCard}
-          onPress={() => router.push("/explore")}
+          onPress={() => router.push("/workout")}
         >
           <View style={styles.featureIcon}>
             <Text style={styles.iconText}>⚡</Text>
           </View>
 
           <View style={styles.featureInfo}>
-            <Text style={styles.featureTitle}>Start Training</Text>
+            <Text style={styles.featureTitle}>
+              Start Training
+            </Text>
             <Text style={styles.featureDescription}>
               Find your next workout
             </Text>
@@ -107,13 +147,17 @@ export default function HomeScreen() {
 
         {/* Progress */}
         <View style={styles.progressCard}>
-          <Text style={styles.sectionTitle}>Your Progress</Text>
+          <Text style={styles.sectionTitle}>
+            Your Progress
+          </Text>
           <Text style={styles.mutedText}>
             Your fitness journey starts here.
           </Text>
         </View>
 
-        <Text style={styles.footer}>FITAI • BUILT FOR PROGRESS</Text>
+        <Text style={styles.footer}>
+          FITAI • BUILT FOR PROGRESS
+        </Text>
       </ScrollView>
     </View>
   );
@@ -122,7 +166,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#101411",
+    backgroundColor: "#090D1C",
   },
   container: {
     padding: 24,
@@ -135,12 +179,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logo: {
-    color: "#A3E635",
-    fontSize: 30,
+    color: "#8B5CF6",
+    fontSize: 32,
     fontWeight: "900",
   },
   tagline: {
-    color: "#777F78",
+    color: "#8290A8",
     fontSize: 9,
     letterSpacing: 2,
     marginTop: 3,
@@ -149,7 +193,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: "#263329",
+    backgroundColor: "#17152D",
+    borderWidth: 1,
+    borderColor: "#38305F",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -166,18 +212,20 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   subtitle: {
-    color: "#929A93",
+    color: "#9BA8C0",
     fontSize: 15,
     marginTop: 9,
   },
   activityCard: {
-    backgroundColor: "#202B22",
+    backgroundColor: "#17152D",
     padding: 22,
     borderRadius: 22,
     marginBottom: 34,
+    borderWidth: 1,
+    borderColor: "#302950",
   },
   cardLabel: {
-    color: "#A3E635",
+    color: "#38BDF8",
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 1.5,
@@ -193,23 +241,23 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   activityGoal: {
-    color: "#929A93",
+    color: "#9BA8C0",
     fontSize: 18,
   },
   progressBackground: {
     height: 8,
-    backgroundColor: "#3A473C",
+    backgroundColor: "#302950",
     borderRadius: 10,
     marginTop: 15,
   },
   progressFill: {
     width: "0%",
     height: 8,
-    backgroundColor: "#A3E635",
+    backgroundColor: "#8B5CF6",
     borderRadius: 10,
   },
   mutedText: {
-    color: "#929A93",
+    color: "#9BA8C0",
     fontSize: 13,
     marginTop: 10,
   },
@@ -225,12 +273,14 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   seeAll: {
-    color: "#A3E635",
+    color: "#38BDF8",
     fontSize: 13,
     fontWeight: "600",
   },
   featureCard: {
-    backgroundColor: "#202820",
+    backgroundColor: "#17152D",
+    borderWidth: 1,
+    borderColor: "#302950",
     borderRadius: 18,
     padding: 17,
     flexDirection: "row",
@@ -241,7 +291,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 15,
-    backgroundColor: "#354435",
+    backgroundColor: "#292044",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -258,23 +308,25 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   featureDescription: {
-    color: "#929A93",
+    color: "#9BA8C0",
     fontSize: 12,
     marginTop: 5,
   },
   arrow: {
-    color: "#A3E635",
+    color: "#38BDF8",
     fontSize: 28,
   },
   progressCard: {
-    backgroundColor: "#202820",
+    backgroundColor: "#17152D",
     padding: 21,
     borderRadius: 18,
     marginTop: 17,
+    borderWidth: 1,
+    borderColor: "#302950",
   },
   footer: {
     textAlign: "center",
-    color: "#59615A",
+    color: "#68748D",
     fontSize: 10,
     letterSpacing: 2,
     marginTop: 35,
